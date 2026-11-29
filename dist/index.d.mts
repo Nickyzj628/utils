@@ -1,8 +1,7 @@
-//#region src/dom/logger.d.ts
 /**
  * logger 配置选项
  */
-interface LoggerOptions {
+export interface LoggerOptions {
   /**
    * 是否显示时间
    * @default true
@@ -30,7 +29,7 @@ interface LoggerOptions {
  * const plainLogger = logger({ withTime: false });
  * plainLogger("纯文件名前缀"); // "[index.ts:15:2] 纯文件名前缀"
  */
-declare function logger(options?: LoggerOptions): (...messages: any[]) => void;
+export declare function logger(options?: LoggerOptions): (...messages: any[]) => void;
 /**
  * 带额外信息的 console.log
  *
@@ -42,9 +41,7 @@ declare function logger(options?: LoggerOptions): (...messages: any[]) => void;
  * logger("调试信息"); // "[14:30:00] [index.ts:15:2] 调试信息"
  * logger("消息1", "消息2"); // "[14:30:00] [index.ts:15:2] 消息1 消息2"
  */
-declare function logger(...messages: any[]): void;
-//#endregion
-//#region src/function/loop-until.d.ts
+export declare function logger(...messages: any[]): void;
 /**
  * 循环执行函数，直到符合停止条件
  *
@@ -72,7 +69,7 @@ declare function logger(...messages: any[]): void;
  *   },
  * ),
  */
-declare const loopUntil: <T>(fn: (count: number) => T | Promise<T>, options?: {
+export declare const loopUntil: <T>(fn: (count: number) => T | Promise<T>, options?: {
   /**
    * 最大循环次数
    * @default 5
@@ -81,9 +78,7 @@ declare const loopUntil: <T>(fn: (count: number) => T | Promise<T>, options?: {
   /** 停止循环条件。如果未传递，则执行 maxRetries 次后退出并返回最后结果 */
   shouldStop?: (result: T) => boolean;
 }) => Promise<T>;
-//#endregion
-//#region src/hoc/with-cache.d.ts
-type SetTtl = (seconds: number) => void;
+export type SetTtl = (seconds: number) => void;
 /**
  * 创建一个带缓存的高阶函数
  *
@@ -118,15 +113,15 @@ type SetTtl = (seconds: number) => void;
  * await fetchData(urlA); // 使用缓存结果
  * await fetchData(urlB); // 使用缓存结果
  */
-declare const withCache: <Args extends any[], Result>(fn: (this: {
+export declare const withCache: <Args extends any[], Result>(fn: (this: {
   setTtl: SetTtl;
 }, ...args: Args) => Result, ttlSeconds?: number) => {
   (...args: Args): Result;
-  clear(): void;
-  updateTtl(seconds: number): void;
+  /** 手动清除缓存 */
+  clear: () => void;
+  /** 更新 TTL，同时刷新所有未过期缓存的时间 */
+  updateTtl: (seconds: number) => void;
 };
-//#endregion
-//#region src/is/is-nil.d.ts
 /**
  * 检测传入的值是否为**空值**（null、undefined）
  *
@@ -135,9 +130,7 @@ declare const withCache: <Args extends any[], Result>(fn: (this: {
  * isNil(undefined); // true
  * isNil(1); // false
  */
-declare const isNil: (value: any) => value is null | undefined;
-//#endregion
-//#region src/is/is-object.d.ts
+export declare const isNil: (value: any) => value is null | undefined;
 /**
  * 检测传入的值是否为**普通对象**
  *
@@ -145,10 +138,8 @@ declare const isNil: (value: any) => value is null | undefined;
  * const obj = { a: 1 };
  * isObject(obj); // true
  */
-declare const isObject: (value: any) => value is Record<string, any>;
-//#endregion
-//#region src/is/is-primitive.d.ts
-type Primitive = number | string | boolean | symbol | bigint | undefined | null;
+export declare const isObject: (value: any) => value is Record<string, any>;
+export type Primitive = number | string | boolean | symbol | bigint | undefined | null;
 /**
  * 检测传入的值是否为**原始值**（number、string、boolean、symbol、bigint、undefined、null）
  *
@@ -156,10 +147,8 @@ type Primitive = number | string | boolean | symbol | bigint | undefined | null;
  * isPrimitive(1);  // true
  * isPrimitive([]); // false
  */
-declare const isPrimitive: (value: any) => value is Primitive;
-//#endregion
-//#region src/network/fetcher.d.ts
-type RequestInit = Omit<globalThis.RequestInit, "body"> & {
+export declare const isPrimitive: (value: any) => value is Primitive;
+export type RequestInit = Omit<globalThis.RequestInit, "body"> & {
   /**
    * searchParams 查询参数对象
    */
@@ -215,22 +204,18 @@ type RequestInit = Omit<globalThis.RequestInit, "body"> & {
  * await getBlogs("/blogs");
  * await getBlogs("/blogs");  // 不发请求，使用缓存
  */
-declare const fetcher: (baseUrl?: string, baseOptions?: RequestInit) => {
+export declare const fetcher: (baseUrl?: string, baseOptions?: RequestInit) => {
   get: <T>(url: string, options?: Omit<RequestInit, "method">) => Promise<T>;
   post: <T>(url: string, body: any, options?: Omit<RequestInit, "method" | "body">) => Promise<T>;
   put: <T>(url: string, body: any, options?: Omit<RequestInit, "method" | "body">) => Promise<T>;
   delete: <T>(url: string, options?: Omit<RequestInit, "method" | "body">) => Promise<T>;
 };
-//#endregion
-//#region src/network/get-real-url.d.ts
 /** 从 url 响应头获取真实链接 */
-declare const getRealURL: (originURL: string) => Promise<string>;
-//#endregion
-//#region src/network/image.d.ts
+export declare const getRealURL: (originURL: string) => Promise<string>;
 /**
  * 图片压缩选项
  */
-type ImageCompressionOptions = {
+export type ImageCompressionOptions = {
   /** 压缩比率，默认 0.92 */
   quality?: number;
   /**
@@ -285,9 +270,7 @@ type ImageCompressionOptions = {
  *   }
  * });
  */
-declare const imageUrlToBase64: (imageUrl: string, options?: ImageCompressionOptions) => Promise<string>;
-//#endregion
-//#region src/network/parse-sse.d.ts
+export declare const imageUrlToBase64: (imageUrl: string, options?: ImageCompressionOptions) => Promise<string>;
 /**
  * 分段解析 SSE 流式响应内容
  * @param response Fetch API 返回的响应对象
@@ -299,9 +282,12 @@ declare const imageUrlToBase64: (imageUrl: string, options?: ImageCompressionOpt
  *     console.log(data.usage);
  * }
  */
-declare function parseSSE<T = any>(response: Response): AsyncIterableIterator<T>;
-//#endregion
-//#region src/network/to.d.ts
+export declare function parseSSE<T = any>(response: Response): AsyncIterableIterator<T>;
+/**
+ * 把系统代理应用到全局fetch
+ * @remarks 环境变量优先，其次Windows系统代理；本地地址始终直连，必须在任何请求之前调用
+ */
+export declare const setupSystemProxy: () => void;
 /**
  * Go 语言风格的异步处理方式
  * @param promise 一个能被 await 的异步函数
@@ -310,19 +296,15 @@ declare function parseSSE<T = any>(response: Response): AsyncIterableIterator<T>
  * @example
  * const [error, response] = await to(fetcher().get<Blog>("/blogs/hello-world"));
  */
-declare const to: <T, E = Error>(promise: Promise<T>) => Promise<[null, T] | [E, undefined]>;
-//#endregion
-//#region src/number/random-int.d.ts
+export declare const to: <T, E = Error>(promise: Promise<T>) => Promise<[null, T] | [E, undefined]>;
 /**
  * 在指定闭区间内生成随机整数
  *
  * @example
  * randomInt(1, 10);    // 1 <= x <= 10
  */
-declare const randomInt: (min: number, max: number) => number;
-//#endregion
-//#region src/object/diff.d.ts
-type DiffResults = {
+export declare const randomInt: (min: number, max: number) => number;
+export type DiffResults = {
   type: "CREATE" | "UPDATE" | "DELETE";
   path: string[];
   value: any;
@@ -346,10 +328,8 @@ type DiffResults = {
  * // ]
  * const result = diffObjects(obj1, obj2);
  */
-declare const diffObjects: <T extends Record<string, any>, U extends Record<string, any>>(obj1: T, obj2: U, currentPath?: string[], visited?: WeakMap<object, WeakSet<object>>) => DiffResults;
-//#endregion
-//#region src/object/map.d.ts
-type DeepMapKeys<T> = T extends Array<infer U> ? Array<DeepMapKeys<U>> : T extends object ? {
+export declare const diffObjects: <T extends Record<string, any>, U extends Record<string, any>>(obj1: T, obj2: U, currentPath?: string[], visited?: WeakMap<object, WeakSet<object>>) => DiffResults;
+export type DeepMapKeys<T> = T extends Array<infer U> ? Array<DeepMapKeys<U>> : T extends object ? {
   [key: string]: DeepMapKeys<T[keyof T]>;
 } : T;
 /**
@@ -365,8 +345,8 @@ type DeepMapKeys<T> = T extends Array<infer U> ? Array<DeepMapKeys<U>> : T exten
  * const result = mapKeys(obj, (key) => key.toUpperCase());
  * console.log(result); // { A: { B: 1 } }
  */
-declare const mapKeys: <T>(obj: T, getNewKey: (key: string) => string) => DeepMapKeys<T>;
-type DeepMapValues<T, R> = T extends Array<infer U> ? Array<DeepMapValues<U, R>> : T extends object ? { [K in keyof T]: T[K] extends object ? DeepMapValues<T[K], R> : R; } : R;
+export declare const mapKeys: <T>(obj: T, getNewKey: (key: string) => string) => DeepMapKeys<T>;
+export type DeepMapValues<T, R> = T extends Array<infer U> ? Array<DeepMapValues<U, R>> : T extends object ? { [K in keyof T]: T[K] extends object ? DeepMapValues<T[K], R> : R; } : R;
 /**
  * 递归处理对象里的 value
  *
@@ -381,12 +361,10 @@ type DeepMapValues<T, R> = T extends Array<infer U> ? Array<DeepMapValues<U, R>>
  * const result = mapValues(obj, (value, key) => isPrimitive(value) ? value + 1 : value);
  * console.log(result); // { a: 2, b: { c: 3 } }
  */
-declare const mapValues: <T, R = any>(obj: T, getNewValue: (value: any, key: string | number) => R, options?: {
+export declare const mapValues: <T, R = any>(obj: T, getNewValue: (value: any, key: string | number) => R, options?: {
   /** 过滤函数，返回 true 表示保留该字段 */
   filter?: (value: any, key: string | number) => boolean;
 }) => DeepMapValues<T, R>;
-//#endregion
-//#region src/object/merge.d.ts
 /**
  * 深度合并两个对象，规则如下：
  * 1. 原始值覆盖：如果两个值都是原始类型，则用后者覆盖;
@@ -398,9 +376,7 @@ declare const mapValues: <T, R = any>(obj: T, getNewValue: (value: any, key: str
  * @param {T} obj1 要合并的第一个对象，相同字段会被 obj2 覆盖
  * @param {U} obj2 要合并的第二个对象
  */
-declare const mergeObjects: <T extends Record<string, any>, U extends Record<string, any>>(obj1: T, obj2: U) => T & U;
-//#endregion
-//#region src/object/omit.d.ts
+export declare const mergeObjects: <T extends Record<string, any>, U extends Record<string, any>>(obj1: T, obj2: U) => T & U;
 /**
  * 从对象中排除指定的键，返回不包含这些键的新对象
  *
@@ -421,7 +397,7 @@ declare const mergeObjects: <T extends Record<string, any>, U extends Record<str
  * // { id: 1, name: "Alice", age: 25 }
  * const safeUser = omit(user, ["password"]);
  */
-declare const omit: <T extends Record<string, any>, K extends keyof T>(obj: T, keys: readonly K[]) => Omit<T, K>;
+export declare const omit: <T extends Record<string, any>, K extends keyof T>(obj: T, keys: readonly K[]) => Omit<T, K>;
 /**
  * 从对象中排除满足条件的键值对，返回不包含这些键的新对象
  *
@@ -441,9 +417,7 @@ declare const omit: <T extends Record<string, any>, K extends keyof T>(obj: T, k
  * // { name: "Alice", password: "secret" }
  * const stringFields = omitBy(user, (key, value) => typeof value === "number");
  */
-declare const omitBy: <T extends Record<string, any>>(obj: T, shouldOmit: (key: keyof T, value: T[keyof T]) => boolean) => Partial<T>;
-//#endregion
-//#region src/object/pick.d.ts
+export declare const omitBy: <T extends Record<string, any>>(obj: T, shouldOmit: (key: keyof T, value: T[keyof T]) => boolean) => Partial<T>;
 /**
  * 从对象中选取指定的键，返回仅包含这些键的新对象
  *
@@ -464,7 +438,7 @@ declare const omitBy: <T extends Record<string, any>>(obj: T, shouldOmit: (key: 
  * // { id: 1, name: "Alice", age: 25 }
  * const safeUser = pick(user, ["id", "name", "age"]);
  */
-declare const pick: <T extends Record<string, any>, K extends keyof T>(obj: T, keys: readonly K[]) => Pick<T, K>;
+export declare const pick: <T extends Record<string, any>, K extends keyof T>(obj: T, keys: readonly K[]) => Pick<T, K>;
 /**
  * 从对象中选取满足条件的键值对，返回仅包含这些键的新对象
  *
@@ -484,43 +458,39 @@ declare const pick: <T extends Record<string, any>, K extends keyof T>(obj: T, k
  * // { id: 1, age: 25 }
  * const numericFields = pickBy(user, (key, value) => typeof value === "number");
  */
-declare const pickBy: <T extends Record<string, any>>(obj: T, shouldPick: (key: keyof T, value: T[keyof T]) => boolean) => Partial<T>;
-//#endregion
-//#region src/string/case.d.ts
-type SnakeToCamel<S extends string> = S extends `${infer Before}_${infer After}` ? After extends `${infer First}${infer Rest}` ? `${Before}${Uppercase<First>}${SnakeToCamel<Rest>}` : Before : S;
+export declare const pickBy: <T extends Record<string, any>>(obj: T, shouldPick: (key: keyof T, value: T[keyof T]) => boolean) => Partial<T>;
+export type SnakeToCamel<S extends string> = S extends `${infer Before}_${infer After}` ? After extends `${infer First}${infer Rest}` ? `${Before}${Uppercase<First>}${SnakeToCamel<Rest>}` : Before : S;
 /**
  * 下划线命名法转为驼峰命名法
  *
  * @example
  * snakeToCamel("user_name") // "userName"
  */
-declare const snakeToCamel: <S extends string>(str: S) => SnakeToCamel<S>;
-type CamelToSnake<S extends string> = S extends `${infer First}${infer Rest}` ? Rest extends Uncapitalize<Rest> ? `${Lowercase<First>}${CamelToSnake<Rest>}` : `${Lowercase<First>}_${CamelToSnake<Rest>}` : Lowercase<S>;
+export declare const snakeToCamel: <S extends string>(str: S) => SnakeToCamel<S>;
+export type CamelToSnake<S extends string> = S extends `${infer First}${infer Rest}` ? Rest extends Uncapitalize<Rest> ? `${Lowercase<First>}${CamelToSnake<Rest>}` : `${Lowercase<First>}_${CamelToSnake<Rest>}` : Lowercase<S>;
 /**
  * 驼峰命名法转为下划线命名法
  *
  * @example
  * camelToSnake("shouldComponentUpdate") // "should_component_update"
  */
-declare const camelToSnake: <S extends string>(str: S) => CamelToSnake<S>;
-type Capitalize<S extends string> = S extends `${infer P1}${infer Rest}` ? P1 extends Capitalize<P1> ? S : `${Uppercase<P1>}${Rest}` : S;
+export declare const camelToSnake: <S extends string>(str: S) => CamelToSnake<S>;
+export type Capitalize<S extends string> = S extends `${infer P1}${infer Rest}` ? P1 extends Capitalize<P1> ? S : `${Uppercase<P1>}${Rest}` : S;
 /**
  * 字符串首字母大写
  *
  * @example
  * capitalize("hello") // "Hello"
  */
-declare const capitalize: <S extends string>(s: S) => Capitalize<S>;
-type Decapitalize<S extends string> = S extends `${infer P1}${infer Rest}` ? P1 extends Lowercase<P1> ? P1 : `${Lowercase<P1>}${Rest}` : S;
+export declare const capitalize: <S extends string>(s: S) => Capitalize<S>;
+export type Decapitalize<S extends string> = S extends `${infer P1}${infer Rest}` ? P1 extends Lowercase<P1> ? P1 : `${Lowercase<P1>}${Rest}` : S;
 /**
  * 字符串首字母小写
  *
  * @example
  * decapitalize("Hello") // "hello"
  */
-declare const decapitalize: <S extends string>(s: S) => Decapitalize<S>;
-//#endregion
-//#region src/string/compact.d.ts
+export declare const decapitalize: <S extends string>(s: S) => Decapitalize<S>;
 /**
  * 将字符串压缩为单行精简格式
  *
@@ -539,7 +509,7 @@ declare const decapitalize: <S extends string>(s: S) => Decapitalize<S>;
  * // "abcde...vwxyz"
  * compactStr("abcdefghijklmnopqrstuvwxyz", { maxLength: 10, truncateMiddle: true });
  */
-declare const compactStr: (text: string, options?: {
+export declare const compactStr: (text: string, options?: {
   /**
    * 最大保留长度，超过该长度的内容用"..."替代
    * @default Infinity
@@ -561,19 +531,15 @@ declare const compactStr: (text: string, options?: {
    */
   truncateMiddle?: boolean;
 }) => string;
-//#endregion
-//#region src/string/extract-error-message.d.ts
 /** 从任意异常中提取类似 error.message 的可读文字 */
-declare const extractErrorMessage: (error: unknown) => string;
-//#endregion
-//#region src/string/qs.d.ts
+export declare const extractErrorMessage: (error: unknown) => string;
 /**
  * 针对 URL 查询字符串的解析和序列化
  * @example
  * qs.parse("?a=1&b=2") // { a: 1, b: 2 }
  * qs.stringify({ a: 1, b: 2 }, { addQueryPrefix: true }) // "?a=1&b=2"
  */
-declare const qs: {
+export declare const qs: {
   /** queryString -> queryParams */
   parse: (queryString: string) => Record<string, any>;
   stringify: (params: Record<string, any>, options?: {
@@ -584,8 +550,6 @@ declare const qs: {
     addQueryPrefix: boolean;
   }) => string;
 };
-//#endregion
-//#region src/string/xml.d.ts
 /**
  * 创建XML标签包裹的文本
  * @param tagName 标签名
@@ -595,7 +559,7 @@ declare const qs: {
  * @example
  * createXMLText("summary", "摘要内容", { updated: "xxx" }) // "<summary updated="xxx">\n摘要内容\n</summary>"
  */
-declare const createXMLText: (tagName: string, content: any, props?: Record<string, any>) => string;
+export declare const createXMLText: (tagName: string, content: any, props?: Record<string, any>) => string;
 /**
  * 判断文本中是否包含指定XML标签（不区分大小写，开/闭标签均可命中）
  * @param text 待检测文本
@@ -607,7 +571,7 @@ declare const createXMLText: (tagName: string, content: any, props?: Record<stri
  * hasXmlTag("<summary>摘要</summary>", "summary") // true
  * hasXmlTag("<SUMMARY x=\"1\">摘要</SUMMARY>", "summary") // true
  */
-declare const hasXmlTag: (text: string, tag: string) => boolean;
+export declare const hasXmlTag: (text: string, tag: string) => boolean;
 /**
  * 提取文本中第一个匹配标签的文本内容（不区分大小写）
  * @param text 待检测文本
@@ -619,9 +583,7 @@ declare const hasXmlTag: (text: string, tag: string) => boolean;
  * extractXmlTagContent("<SUMMARY>摘要</SUMMARY>", "summary") // "摘要"
  * extractXmlTagContent("<summary>摘要</summary>", "foo") // null
  */
-declare const extractXmlTagContent: (text: string, tag: string) => string | null;
-//#endregion
-//#region src/time/debounce.d.ts
+export declare const extractXmlTagContent: (text: string, tag: string) => string | null;
 /**
  * 防抖：在指定时间内只执行最后一次调用
  * @param fn 要防抖的函数
@@ -641,9 +603,7 @@ declare const extractXmlTagContent: (text: string, tag: string) => string | null
  * });
  * search('hello'); // 300ms 后执行
  */
-declare const debounce: <T extends (...args: any[]) => any>(fn: T, delay?: number) => (...args: Parameters<T>) => void;
-//#endregion
-//#region src/time/lock-queue.d.ts
+export declare const debounce: <T extends (...args: any[]) => any>(fn: T, delay?: number) => (...args: Parameters<T>) => void;
 /**
  * 排队锁
  *
@@ -698,7 +658,7 @@ declare const debounce: <T extends (...args: any[]) => any>(fn: T, delay?: numbe
  * chatCompletions();
  * chatCompletions();
  */
-declare class LockQueue {
+export declare class LockQueue {
   queue: Promise<any>;
   constructor();
   /**
@@ -706,17 +666,13 @@ declare class LockQueue {
    */
   waitInQueue(): Promise<(value?: any) => void>;
 }
-//#endregion
-//#region src/time/sleep.d.ts
 /**
  * 延迟一段时间再执行后续代码
  * @param time 延迟时间，默认 150ms
  * @example
  * await sleep(1000); // 等待 1 秒执行后续代码
  */
-declare const sleep: (time?: number) => Promise<unknown>;
-//#endregion
-//#region src/time/throttle.d.ts
+export declare const sleep: (time?: number) => Promise<unknown>;
 /**
  * 节流函数 - 在指定时间间隔内最多执行一次调用
  * @param fn 要节流的函数
@@ -736,6 +692,4 @@ declare const sleep: (time?: number) => Promise<unknown>;
  * }, 200);
  * window.addEventListener('scroll', handleScroll);
  */
-declare const throttle: <T extends (...args: any[]) => any>(fn: T, delay?: number) => (this: any, ...args: Parameters<T>) => void;
-//#endregion
-export { CamelToSnake, Capitalize, Decapitalize, DeepMapKeys, DeepMapValues, DiffResults, ImageCompressionOptions, LockQueue, LoggerOptions, Primitive, RequestInit, SetTtl, SnakeToCamel, camelToSnake, capitalize, compactStr, createXMLText, debounce, decapitalize, diffObjects, extractErrorMessage, extractXmlTagContent, fetcher, getRealURL, hasXmlTag, imageUrlToBase64, isNil, isObject, isPrimitive, logger, loopUntil, mapKeys, mapValues, mergeObjects, omit, omitBy, parseSSE, pick, pickBy, qs, randomInt, sleep, snakeToCamel, throttle, to, withCache };
+export declare const throttle: <T extends (...args: any[]) => any>(fn: T, delay?: number) => (this: any, ...args: Parameters<T>) => void;

@@ -30,5 +30,8 @@
 		"typedoc": "^0.28.20",
 		"typedoc-material-theme": "^1.4.1",
 		"typescript": "~7.0.2"
+	},
+	"dependencies": {
+		"undici": "^8.14.0"
 	}
 }
