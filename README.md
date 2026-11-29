@@ -1,6 +1,6 @@
 # utils
 
-男生自用全新前端工具库，0依赖
+男生自用全新前端工具库，浏览器侧0依赖
 
 ## 安装到你的项目里
 
@@ -34,6 +34,13 @@ if (error) {
 console.log(data);
 ```
 
-## 完整文档
+## Node.js专用函数
 
-[点我](https://nickyzj628.github.io/utils/)
+以下能力依赖`undici`和Node内置模块，**不要在浏览器项目中导入，否则打包会报错**
+
+```typescript
+import { setupSystemProxy } from "@nickyzj2023/utils/node";
+
+// 把系统代理/环境变量代理应用到全局fetch，需在任何请求之前调用
+setupSystemProxy();
+```

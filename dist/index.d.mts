@@ -284,11 +284,6 @@ export declare const imageUrlToBase64: (imageUrl: string, options?: ImageCompres
  */
 export declare function parseSSE<T = any>(response: Response): AsyncIterableIterator<T>;
 /**
- * 把系统代理应用到全局fetch
- * @remarks 环境变量优先，其次Windows系统代理；本地地址始终直连，必须在任何请求之前调用
- */
-export declare const setupSystemProxy: () => void;
-/**
  * Go 语言风格的异步处理方式
  * @param promise 一个能被 await 的异步函数
  * @returns 如果成功，返回 [null, 异步函数结果]，否则返回 [Error, undefined]

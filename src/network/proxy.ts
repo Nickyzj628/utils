@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { EnvHttpProxyAgent, setGlobalDispatcher } from "undici";
-import { logger } from "..";
+import { logger } from "../dom";
 
 const REG_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
 
