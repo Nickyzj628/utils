@@ -16,9 +16,8 @@
 	],
 	"scripts": {
 		"build": "tsdown",
-		"docs": "typedoc",
 		"typecheck": "tsc --noEmit",
-		"prepublishOnly": "pnpm run typecheck && pnpm run build && pnpm run docs"
+		"prepublishOnly": "pnpm run typecheck && pnpm run build"
 	},
 	"repository": {
 		"type": "git",
@@ -27,8 +26,6 @@
 	"devDependencies": {
 		"@types/node": "^26.6.11",
 		"tsdown": "^0.23.7",
-		"typedoc": "^0.28.20",
-		"typedoc-material-theme": "^1.4.1",
 		"typescript": "~7.0.2"
 	},
 	"dependencies": {
