@@ -4,6 +4,6 @@
  */
 /**
  * 把系统代理应用到全局fetch
- * @remarks 环境变量优先，其次Windows系统代理；本地地址始终直连，必须在任何请求之前调用
+ * @remarks 环境变量 > Windows系统代理
  */
-export declare const setupSystemProxy: () => void;
+export declare const setupSystemProxy: () => "direct" | "env" | "system";
