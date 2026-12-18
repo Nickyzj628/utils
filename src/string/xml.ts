@@ -30,19 +30,27 @@ const escapeRegExp = (value: string): string =>
 	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * 判断文本中是否包含指定XML标签（不区分大小写，开/闭标签均可命中）
+ * 判断文本中是否包含指定XML标签（不区分大小写）
  * @param text 待检测文本
  * @param tag 目标标签名
- * @returns 检测到目标标签时返回 true，否则返回 false
- * @remarks 标签名不要求合法XML格式，但需避免标签名与后缀字符粘连（如 `<summary-x>` 不会命中 `summary`）
+ * @returns 检测到目标标签时返回true，否则返回false
  * @example
- * hasXmlTag("纯文本", "summary") // false
- * hasXmlTag("<summary>摘要</summary>", "summary") // true
- * hasXmlTag("<SUMMARY x=\"1\">摘要</SUMMARY>", "summary") // true
+ * hasXMLTag("纯文本", "summary") // false
+ * hasXMLTag("<summary>摘要</summary>", "summary") // true
+ * hasXMLTag("<SUMMARY x=\"1\">摘要</SUMMARY>", "summary") // true
+ * hasXMLTag("<summary/>", "summary") // true
+ * hasXMLTag("提示：<memory>标签内的信息已按时间顺序排列", "memory") // false
  */
-export const hasXmlTag = (text: string, tag: string): boolean => {
-	// 用 (?=[\s/>]) 限定标签名后必须紧跟空白、斜杠或右尖括号，避免误匹配 <summaryx>
-	const pattern = new RegExp(`<\\/?${escapeRegExp(tag)}(?=[\\s/>])`, "i");
+export const hasXMLTag = (text: string, tag: string): boolean => {
+	const escaped = escapeRegExp(tag);
+	// 开标签：<tag> 或 <tag attr="...">，属性中排除 /> 以避免把自闭合标签当成开标签
+	const openTag = `<${escaped}(?:\\s(?:(?!\\/>)[^<>])*)?>`;
+	// 自闭合标签：<tag/> 或 <tag ... />
+	const selfClosingTag = `<${escaped}(?:\\s[^<>]*)?\\s*\\/>`;
+	const pattern = new RegExp(
+		`${openTag}[\\s\\S]*?<\\/${escaped}\\s*>|${selfClosingTag}`,
+		"i",
+	);
 	return pattern.test(text);
 };
 
