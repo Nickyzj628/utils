@@ -1,6 +1,6 @@
 {
 	"name": "@nickyzj2023/utils",
-	"version": "1.1.1",
+	"version": "1.1.2",
 	"type": "module",
 	"main": "dist/index.mjs",
 	"module": "dist/index.mjs",
@@ -30,8 +30,8 @@
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.12",
-		"tsdown": "^0.23.10",
-		"typescript": "~7.0.2"
+		"tsdown": "^0.23.13",
+		"typescript": "~7.1.2"
 	},
 	"dependencies": {
 		"undici": "^8.14.1"

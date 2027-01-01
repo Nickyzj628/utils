@@ -213,64 +213,67 @@ export declare const fetcher: (baseUrl?: string, baseOptions?: RequestInit) => {
 /** 从 url 响应头获取真实链接 */
 export declare const getRealURL: (originURL: string) => Promise<string>;
 /**
+ * 自定义fetch函数，用于使用自己封装的请求库读取图片
+ * 必须返回符合Web标准的Response对象
+ */
+export type ImageFetcher = (url: string) => Promise<Response>;
+/**
  * 图片压缩选项
  */
 export type ImageCompressionOptions = {
-  /** 压缩比率，默认 0.92 */
+  /** 压缩比率，默认0.92 */
   quality?: number;
   /**
    * 自定义压缩函数，用于覆盖默认压缩行为
-   * @param arrayBuffer 图片的 ArrayBuffer 数据
-   * @param mime 图片的 MIME 类型
+   * @param arrayBuffer 图片的ArrayBuffer数据
+   * @param mime 图片的MIME类型
    * @param quality 压缩质量
-   * @returns 压缩后的 base64 字符串
+   * @returns 压缩后的base64字符串
    */
   compressor?: (arrayBuffer: ArrayBuffer, mime: string, quality: number) => Promise<string> | string;
-  /**
-   * 自定义 fetch 函数，用于使用自己封装的请求库读取图片
-   * 必须返回符合 Web 标准的 Response 对象
-   * @param url 图片地址
-   * @returns Promise<Response>
-   */
-  fetcher?: (url: string) => Promise<Response>;
 };
 /**
- * 图片地址转 base64 数据
+ * 图片地址转base64字符串
  *
- * @param imageUrl 图片地址
- * @param options 可选配置
- * @param options.quality 压缩比率，默认 0.92
- * @param options.compressor 自定义压缩函数，用于覆盖默认压缩行为
+ * @param imageURL 图片地址
+ * @returns data:URL格式的base64字符串
  *
  * @example
- * // 基本用法（浏览器自动使用 Canvas 压缩，Node.js 自动检测并使用 sharp）
  * imageUrlToBase64("https://example.com/image.jpg");
+ */
+export declare const imageURLToBase64: (imageURL: string) => Promise<string>;
+/**
+ * 压缩图片，输入支持url或data:URL格式的base64字符串
+ *
+ * @param input 图片url或base64字符串
+ * @param options 可选配置
+ * @param options.quality 压缩比率，默认0.92
+ * @param options.compressor 自定义压缩函数，用于覆盖默认压缩行为
+ * @returns data:URL格式的base64字符串
  *
  * @example
- * // 使用自定义 fetch 函数（如 axios 封装）
- * imageUrlToBase64("https://example.com/image.jpg", {
- *   fetcher: async (url) => {
- *     // 使用 axios 或其他请求库，但必须返回 Response 对象
- *     const response = await axios.get(url, { responseType: 'arraybuffer' });
- *     return new Response(response.data, {
- *       status: response.status,
- *       statusText: response.statusText,
- *       headers: response.headers
- *     });
- *   }
- * });
+ * // 压缩base64
+ * const base64 = await imageUrlToBase64("https://example.com/image.jpg");
+ * const compressed = await compressImage(base64);
  *
  * @example
- * // 使用自定义压缩函数覆盖默认行为
- * imageUrlToBase64("https://example.com/image.jpg", {
+ * // 压缩url
+ * compressImage("https://example.com/image.jpg", { quality: 0.8 });
+ *
+ * @example
+ * // 自定义压缩方法
+ * import sharp from "sharp";
+ * compressImage(base64, {
  *   quality: 0.8,
  *   compressor: async (buffer, mime, quality) => {
- *     // 自定义压缩逻辑
- *     return `data:${mime};base64,...`;
+ *     const output = await sharp(Buffer.from(buffer))
+ *       .toFormat(mime === "image/png" ? "png" : "jpeg", { quality })
+ *       .toBuffer();
+ *     return `data:${mime};base64,${output.toString("base64")}`;
  *   }
  * });
  */
-export declare const imageUrlToBase64: (imageUrl: string, options?: ImageCompressionOptions) => Promise<string>;
+export declare const compressImage: (input: string, options?: ImageCompressionOptions) => Promise<string>;
 /**
  * 分段解析 SSE 流式响应内容
  * @param response Fetch API 返回的响应对象
@@ -295,10 +298,15 @@ export declare const to: <T, E = Error>(promise: Promise<T>) => Promise<[null, T
 /**
  * 在指定闭区间内生成随机整数
  *
+ * @param min - 最小值（含）
+ * @param max - 最大值（含）
+ * @param secure - 是否启用真随机（基于globalThis.crypto.getRandomValues，浏览器/Node通用），默认false
+ *
  * @example
- * randomInt(1, 10);    // 1 <= x <= 10
+ * randomInt(1, 10);       // 1 <= x <= 10
+ * randomInt(1, 10, true); // 使用密码学安全随机数
  */
-export declare const randomInt: (min: number, max: number) => number;
+export declare const randomInt: (min: number, max: number, secure?: boolean) => number;
 export type DiffResults = {
   type: "CREATE" | "UPDATE" | "DELETE";
   path: string[];
@@ -556,17 +564,18 @@ export declare const qs: {
  */
 export declare const createXMLText: (tagName: string, content: any, props?: Record<string, any>) => string;
 /**
- * 判断文本中是否包含指定XML标签（不区分大小写，开/闭标签均可命中）
+ * 判断文本中是否包含指定XML标签（不区分大小写）
  * @param text 待检测文本
  * @param tag 目标标签名
- * @returns 检测到目标标签时返回 true，否则返回 false
- * @remarks 标签名不要求合法XML格式，但需避免标签名与后缀字符粘连（如 `<summary-x>` 不会命中 `summary`）
+ * @returns 检测到目标标签时返回true，否则返回false
  * @example
- * hasXmlTag("纯文本", "summary") // false
- * hasXmlTag("<summary>摘要</summary>", "summary") // true
- * hasXmlTag("<SUMMARY x=\"1\">摘要</SUMMARY>", "summary") // true
+ * hasXMLTag("纯文本", "summary") // false
+ * hasXMLTag("<summary>摘要</summary>", "summary") // true
+ * hasXMLTag("<SUMMARY x=\"1\">摘要</SUMMARY>", "summary") // true
+ * hasXMLTag("<summary/>", "summary") // true
+ * hasXMLTag("提示：<memory>标签内的信息已按时间顺序排列", "memory") // false
  */
-export declare const hasXmlTag: (text: string, tag: string) => boolean;
+export declare const hasXMLTag: (text: string, tag: string) => boolean;
 /**
  * 提取文本中第一个匹配标签的文本内容（不区分大小写）
  * @param text 待检测文本
